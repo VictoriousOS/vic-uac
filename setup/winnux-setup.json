@@ -1,0 +1,69 @@
+{
+  "package": "winnux-uac",
+  "product": "Winnux User Account Control",
+  "short_name": "Winnux UAC",
+  "publisher": "Winnux",
+  "release_name": "WinnuxUAC-Setup",
+  "icon": "security-high",
+  "banner_title": "Winnux",
+  "banner_subtitle": "User Account\nControl",
+  "welcome_text": "User Account Control lets administrators approve installs and system changes with a simple Yes or No, instead of typing a password every time. You can make it stricter at any time.",
+  "finish_text": "Setup has finished installing Winnux User Account Control on your computer. Change how strict it is at any time with \"User Account Control Settings\".",
+  "removed_text": "Winnux User Account Control has been removed. Your desktop's normal password dialog comes back after you log out and back in.",
+  "logout_after": ["install", "repair", "remove"],
+  "purge_on_remove": true,
+
+  "install_dir": "{program_files}/{publisher}/{product}",
+  "relocate": {
+    "usr/lib/winnux-uac": "lib",
+    "usr/libexec/winnux-uac": "libexec"
+  },
+  "start_menu": {"default_folder": "Winnux", "create": true},
+  "shortcuts": [
+    {
+      "id": "settings",
+      "name": "User Account Control Settings",
+      "comment": "Choose when you are asked about changes to your computer",
+      "exec": ["/usr/bin/winnux-uac-settings"],
+      "icon": "security-high",
+      "categories": "Settings;Security;",
+      "desktop_default": false
+    }
+  ],
+  "launch": {"label": "Open User Account Control Settings", "exec": ["/usr/bin/winnux-uac-settings"], "default": false},
+
+  "pages": [
+    {
+      "title": "Choose User Account Control Level",
+      "subtitle": "Choose when you want to be asked about changes to your computer.",
+      "options": [
+        {
+          "id": "level",
+          "type": "choice",
+          "summary": "User Account Control level",
+          "default": "consent-verified",
+          "choices": [
+            {"value": "password", "label": "Always ask for a password",
+             "description": "Every change to the system needs an administrator password."},
+            {"value": "consent-secure", "label": "Yes/No for trusted programs, on secure sessions only",
+             "description": "Like the recommended setting, but only on Wayland sessions where other programs cannot click the prompt. X11 sessions always need a password."},
+            {"value": "consent-verified", "label": "Yes/No for trusted programs (recommended)",
+             "description": "Programs from your package manager get a Yes/No prompt. Downloaded programs and scripts need a password."},
+            {"value": "consent", "label": "Yes/No for everything",
+             "description": "Administrators approve every request with Yes/No. Not recommended if you run untrusted software."}
+          ]
+        },
+        {
+          "id": "sudo",
+          "type": "bool",
+          "label": "Also show the prompt for sudo in terminals on this desktop",
+          "summary": "Prompt for sudo in terminals",
+          "default": true
+        }
+      ],
+      "footnote": "Users who are not administrators always need an administrator's password."
+    }
+  ],
+  "configure": ["/usr/libexec/winnux-uac/set-config", "--level", "{level}", "--sudo", "{sudo}"],
+  "current_settings": ["/usr/bin/winnux-uac", "status", "--json"]
+}

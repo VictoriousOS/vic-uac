@@ -1,0 +1,3 @@
+/etc/winnux-uac/uac.conf
+/etc/pam.d/winnux-uac
+/etc/xdg/autostart/winnux-uac-agent.desktop

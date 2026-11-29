@@ -1,0 +1,5 @@
+#!/usr/bin/python3 -I
+import sys
+sys.path.insert(0, "/usr/lib/winnux-uac")
+from winnux_uac.cli import sudo_hook_main
+sys.exit(sudo_hook_main())

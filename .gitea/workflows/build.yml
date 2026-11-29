@@ -1,0 +1,123 @@
+name: build
+
+# Every push / PR: build the package, turn it into the one-file Windows-style setup
+# package (WinnuxUAC-Setup-<v>.deb) with the sibling winnux-setup repo, and test both.
+# Pushing a tag like v1.2.0: also publish a Gitea release with WinnuxUAC-Setup-<v>.deb,
+# install.sh (for curl | sh) and SHA256SUMS.
+#
+# winnux-setup is cloned from the same Gitea owner. Override with the repository
+# variables WINNUX_SETUP_REPO (owner/name) and WINNUX_SETUP_REF (branch or tag).
+# Private repos, or a token that cannot write releases: add a RELEASE_TOKEN secret.
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          S=; [ "$(id -u)" -eq 0 ] || S=sudo
+          $S apt-get update -qq
+          $S env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq dpkg-dev python3 git curl >/dev/null
+
+      - name: Work out version
+        id: version
+        run: |
+          base=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' src/winnux_uac/__init__.py)
+          case "$GITHUB_REF" in
+            refs/tags/v*)
+              version="${GITHUB_REF#refs/tags/v}"
+              if [ "$version" != "$base" ]; then
+                echo "::warning::tag v$version differs from src VERSION $base; the tag wins"
+              fi ;;
+            *)
+              # ~ sorts before the release, so a later real release upgrades over it.
+              version="${base}~git$(date -u +%Y%m%d%H%M).$(echo "$GITHUB_SHA" | cut -c1-7)" ;;
+          esac
+          echo "Version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build package
+        run: WINNUX_VERSION="${{ steps.version.outputs.version }}" sh build-deb.sh
+
+      - name: Fetch winnux-setup
+        env:
+          TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          SETUP_REPO: ${{ vars.WINNUX_SETUP_REPO || format('{0}/winnux-setup', github.repository_owner) }}
+          SETUP_REF: ${{ vars.WINNUX_SETUP_REF || 'main' }}
+        run: |
+          host="${GITHUB_SERVER_URL#*://}"
+          scheme="${GITHUB_SERVER_URL%%://*}"
+          git clone --depth 1 --branch "$SETUP_REF" \
+            "${scheme}://ci:${TOKEN}@${host}/${SETUP_REPO}.git" ../winnux-setup
+          git -C ../winnux-setup log -1 --format='winnux-setup %h %s'
+
+      - name: Build setup package (WinnuxUAC-Setup-<v>.deb)
+        run: |
+          python3 ../winnux-setup/winnux-setup-build --deb "$(ls dist/winnux-uac_*_all.deb)" \
+            --manifest setup/winnux-setup.json --license LICENSE --out dist
+
+      - name: Test plain package (PAM, daemon, removal)
+        run: |
+          S=; [ "$(id -u)" -eq 0 ] || S=sudo
+          $S sh tests/ci-test.sh "$(ls dist/winnux-uac_*_all.deb)"
+
+      - name: Test setup package (Program Files, Change, Repair, Uninstall)
+        run: |
+          S=; [ "$(id -u)" -eq 0 ] || S=sudo
+          $S sh tests/setup-test.sh "$(ls dist/WinnuxUAC-Setup-*.deb)"
+
+      - name: Prepare installer and checksums
+        run: |
+          sed -e "s|@GITEA_URL@|${GITHUB_SERVER_URL}|" \
+              -e "s|@GITEA_REPO@|${GITHUB_REPOSITORY}|" install.sh > dist/install.sh
+          cd dist && sha256sum WinnuxUAC-Setup-*.deb install.sh > SHA256SUMS && cat SHA256SUMS
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: winnux-uac-${{ steps.version.outputs.version }}
+          path: |
+            dist/WinnuxUAC-Setup-*.deb
+            dist/install.sh
+            dist/SHA256SUMS
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          v="${TAG#v}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          cat > notes.md <<EOF
+          ## Install
+
+          Download **WinnuxUAC-Setup-$v.deb** and double-click it.
+
+          - Already have a Winnux program? The Winnux Setup wizard opens straight away.
+          - First Winnux program on this computer? Your software installer (App Center,
+            Discover, Mint's Package Installer) opens; click Install, and the Winnux Setup
+            wizard takes over: install location (default \`/Program Files/Winnux\`), Start
+            Menu folder, shortcuts and your UAC level.
+
+          Change, Repair or Uninstall later in **Programs and Features**.
+
+          Terminal / scripted:
+
+          \`\`\`sh
+          curl -fsSL ${url}/install.sh | sudo sh
+          sudo env WINNUX_SETUP_SILENT=1 WINNUX_SETUP_OPTIONS="level=password" apt install ./WinnuxUAC-Setup-$v.deb
+          \`\`\`
+          EOF
+          sh ../winnux-setup/ci/gitea-release.sh "$TAG" "Winnux UAC ${TAG}" notes.md \
+            dist/WinnuxUAC-Setup-*.deb dist/install.sh dist/SHA256SUMS

@@ -1,0 +1,6 @@
+Name: Winnux UAC prompt for sudo in desktop terminals
+Default: yes
+Priority: 1024
+Auth-Type: Primary
+Auth:
+	[success=end default=ignore]	pam_exec.so quiet seteuid stdout /usr/libexec/winnux-uac/pam-hook

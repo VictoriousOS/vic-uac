@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
+    # Remove the sudo hook first, so sudo keeps working however removal goes.
+    pam-auth-update --package --remove winnux-uac
+    if [ -d /run/systemd/system ]; then
+        systemctl disable --now winnux-uacd.service >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

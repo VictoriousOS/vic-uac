@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=User Account Control Settings
+GenericName=Elevation prompts
+Comment=Choose when you are asked about changes to your computer
+Exec=winnux-uac-settings
+Icon=security-high
+Terminal=false
+Categories=Settings;Security;System;
+Keywords=uac;sudo;password;polkit;admin;elevation;security;

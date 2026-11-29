@@ -1,0 +1,11 @@
+#!/bin/sh
+# Invoked by pam_exec for EVERY service that includes common-auth (login screens,
+# screen lockers, su, ...). It must stay fast and must fail closed: only sudo is
+# handled; everything else exits 1, which PAM ignores, so the normal password check runs.
+case "$PAM_SERVICE" in
+    sudo|sudo-i) ;;
+    *) exit 1 ;;
+esac
+[ "$PAM_TYPE" = "auth" ] || exit 1
+[ -S /run/winnux-uac/uacd.sock ] || exit 1
+exec /usr/bin/python3 -I /usr/libexec/winnux-uac/sudo-hook

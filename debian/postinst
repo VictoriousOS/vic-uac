@@ -1,0 +1,44 @@
+#!/bin/sh
+set -e
+. /usr/share/winnux-uac/maint-common.sh
+
+if [ "$1" = "configure" ]; then
+    if ! getent passwd winnux-uac >/dev/null; then
+        adduser --system --group --quiet --home /var/lib/winnux-uac \
+            --gecos "Winnux UAC prompt" --shell /usr/sbin/nologin winnux-uac
+    fi
+    install -d -o winnux-uac -g winnux-uac -m 0700 /var/lib/winnux-uac
+
+    # Step other polkit agents aside so ours owns the session.
+    for f in $WINNUX_AGENT_AUTOSTART; do
+        dpkg-divert --package winnux-uac --quiet --add --rename \
+            --divert "$f.winnux-uac-disabled" "$f"
+    done
+    for u in $WINNUX_AGENT_UNITS; do
+        systemctl --global mask "$u" >/dev/null 2>&1 || true
+    done
+    if [ -d /usr/share/cinnamon/js/ui ]; then
+        dpkg-divert --package winnux-uac --quiet --add --rename \
+            --divert "$WINNUX_CINNAMON_AGENT.winnux-uac-orig" "$WINNUX_CINNAMON_AGENT"
+        install -m 0644 /usr/share/winnux-uac/cinnamon/polkitAuthenticationAgent.js \
+            "$WINNUX_CINNAMON_AGENT"
+    fi
+
+    # sudo prompt hook (via the Debian PAM profile system).
+    pam-auth-update --package
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+        systemctl enable winnux-uacd.service >/dev/null 2>&1 || true
+        systemctl restart winnux-uacd.service || true
+    fi
+
+    cat <<'MSG'
+
+  Winnux UAC is installed.
+  -> Log out and back in so your desktop starts the new prompt.
+  -> Change how strict it is: "User Account Control Settings" or `winnux-uac level ...`.
+
+MSG
+fi
+exit 0

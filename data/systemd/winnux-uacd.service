@@ -1,0 +1,26 @@
+[Unit]
+Description=Winnux User Account Control service
+Documentation=file:///usr/share/doc/winnux-uac/README.md
+After=dbus.service polkit.service systemd-logind.service
+Wants=polkit.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/winnux-uac/winnux-uacd
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=winnux-uac
+RuntimeDirectoryMode=0755
+SyslogIdentifier=winnux-uacd
+# Hardening that does not get in the way of PAM, logind, polkit and /proc inspection
+ProtectHome=read-only
+ProtectSystem=full
+NoNewPrivileges=no
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
