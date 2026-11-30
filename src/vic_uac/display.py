@@ -1,4 +1,4 @@
-"""Connect the prompt process (running as the unprivileged 'winnux-uac' system user)
+"""Connect the prompt process (running as the unprivileged 'vic-uac' system user)
 to the user's real display without trusting anything the user's processes tell us.
 
 Wayland: the daemon (root) connects to the compositor socket itself, checks the
@@ -191,7 +191,7 @@ def prepare(sess):
             prep.pass_fds.append(fd)
             prep.env["WAYLAND_SOCKET"] = str(fd)
             prep.env["GDK_BACKEND"] = "wayland"
-            prep.env["WINNUX_UAC_COMPOSITOR"] = os.path.basename(exe)
+            prep.env["VIC_UAC_COMPOSITOR"] = os.path.basename(exe)
         elif sess.type == "x11":
             display, cookie = _x11_cookie(sess)
             xa = os.path.join(rt, "Xauthority")

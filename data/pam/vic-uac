@@ -1,4 +1,4 @@
-# PAM stack used by winnux-uacd to check passwords typed into the UAC prompt.
+# PAM stack used by vic-uacd to check passwords typed into the UAC prompt.
 # Deliberately password-only (no fingerprint/smartcard modules that would wait for
 # hardware while the prompt is open).
 auth     required   pam_faildelay.so delay=2000000

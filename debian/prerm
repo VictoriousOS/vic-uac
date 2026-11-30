@@ -2,9 +2,11 @@
 set -e
 if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
     # Remove the sudo hook first, so sudo keeps working however removal goes.
-    pam-auth-update --package --remove winnux-uac
+    pam-auth-update --package --remove vic-uac
     if [ -d /run/systemd/system ]; then
-        systemctl disable --now winnux-uacd.service >/dev/null 2>&1 || true
+        systemctl disable --now vic-uacd.service >/dev/null 2>&1 || true
     fi
+    # bytecode Python wrote next to our modules, so dpkg can remove the folder
+    find /usr/lib/vic-uac -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
 fi
 exit 0

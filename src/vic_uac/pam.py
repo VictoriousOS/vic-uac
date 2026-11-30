@@ -62,7 +62,7 @@ _pam_strerror.restype = ctypes.c_char_p
 _pam_strerror.argtypes = [_PamHandle, ctypes.c_int]
 
 
-def authenticate(username, password, service="winnux-uac"):
+def authenticate(username, password, service="vic-uac"):
     """Return (ok, message). Uses /etc/pam.d/<service>."""
     user_b = username.encode()
     pass_b = password.encode()

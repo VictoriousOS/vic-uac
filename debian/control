@@ -1,11 +1,15 @@
-Package: winnux-uac
+Package: vic-uac
 Version: @VERSION@
 Architecture: all
-Maintainer: Winnux <winnux@localhost>
+Maintainer: VictoriOS <victorios@localhost>
 Section: admin
 Priority: optional
 Depends: python3 (>= 3.9), python3-gi, gir1.2-gtk-3.0, gir1.2-polkit-1.0, polkitd | policykit-1, libpam-runtime (>= 1.0.1-6), libpam-modules, adduser, systemd, dpkg (>= 1.19.0), sudo
 Recommends: adwaita-icon-theme, winnux-setup
+Conflicts: winnux-uac
+Replaces: winnux-uac
+Breaks: winnux-uac
+Provides: winnux-uac
 Installed-Size: @SIZE@
 Description: User Account Control (UAC) style elevation prompts for Linux
  Replaces "type your password for everything" with a Windows-style User Account
@@ -16,3 +20,5 @@ Description: User Account Control (UAC) style elevation prompts for Linux
  in terminals of the local desktop session. The decision and the prompt run
  outside the user's processes, so programs cannot answer the prompt for you.
  Works on KDE Plasma, GNOME, Cinnamon, MATE, XFCE and LXQt.
+ .
+ This package was called winnux-uac; it replaces that package and keeps its settings.

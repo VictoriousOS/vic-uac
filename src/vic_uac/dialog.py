@@ -1,6 +1,6 @@
 """The UAC prompt window.
 
-Started by the root daemon as the unprivileged 'winnux-uac' user (or, as a fallback,
+Started by the root daemon as the unprivileged 'vic-uac' user (or, as a fallback,
 by the session agent as the user). Talks JSON lines over stdin/stdout:
 
   in  (first line) {"mode": "consent"|"password", "program": ..., ...}

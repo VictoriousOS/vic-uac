@@ -1,18 +1,18 @@
 #!/bin/sh
-# Winnux UAC installer.
+# User Account Control installer.
 #
 #   curl -fsSL <release>/install.sh | sudo sh                 install the latest release
 #   curl -fsSL <release>/install.sh | sudo sh -s -- --version v1.2.0
-#   sudo sh install.sh --deb ./winnux-uac_1.2.0_all.deb       install a local file
+#   sudo sh install.sh --deb ./vic-uac_1.2.0_all.deb       install a local file
 #   sudo sh install.sh --uninstall   (or --purge)
 #
 # The release pipeline fills in the Gitea server and repository below. Override with
-# WINNUX_GITEA_URL / WINNUX_REPO, and set GITEA_TOKEN for a private repository.
+# VIC_GITEA_URL / VIC_REPO, and set GITEA_TOKEN for a private repository.
 set -eu
 
-GITEA_URL=${WINNUX_GITEA_URL:-"@GITEA_URL@"}
-REPO=${WINNUX_REPO:-"@GITEA_REPO@"}
-PKG=winnux-uac
+GITEA_URL=${VIC_GITEA_URL:-"@GITEA_URL@"}
+REPO=${VIC_REPO:-"@GITEA_REPO@"}
+PKG=vic-uac
 
 VERSION=latest
 LOCAL_DEB=
@@ -77,7 +77,7 @@ else
     case "$GITEA_URL$REPO" in
         *@*) die "this copy of install.sh does not know where to download from.
        Use the install.sh attached to a release, or set
-       WINNUX_GITEA_URL=https://gitea.example.com WINNUX_REPO=owner/winnux-uac" ;;
+       VIC_GITEA_URL=https://gitea.example.com VIC_REPO=owner/vic-uac" ;;
     esac
     command -v python3 >/dev/null 2>&1 || apt-get install -y -qq python3 >/dev/null
     API="${GITEA_URL%/}/api/v1/repos/$REPO/releases"
@@ -97,7 +97,7 @@ for a in rel.get("assets", []):
     print(a["name"], a["browser_download_url"])
 ' "$TMP/release.json" > "$TMP/assets" || die "unexpected release data"
     TAG=$(sed -n 's/^#TAG //p' "$TMP/assets")
-    DEB_LINE=$(grep -E "^(WinnuxUAC-Setup-[^ ]+|${PKG}_[^ ]+_all)\.deb " "$TMP/assets" | head -1 || true)
+    DEB_LINE=$(grep -E "^(VicUAC-Setup-[^ ]+|${PKG}_[^ ]+_all)\.deb " "$TMP/assets" | head -1 || true)
     [ -n "$DEB_LINE" ] || die "release $TAG has no .deb attached"
     DEB_NAME=${DEB_LINE%% *}
     say "Downloading $DEB_NAME ($TAG)"
@@ -128,19 +128,19 @@ chmod 0755 "$TMP"   # let apt's sandbox user read the file
 DEBIAN_FRONTEND=noninteractive apt-get install -y "$DEB"
 
 if [ -d /run/systemd/system ]; then
-    if systemctl is-active --quiet winnux-uacd.service; then
-        say "Service winnux-uacd is running"
+    if systemctl is-active --quiet vic-uacd.service; then
+        say "Service vic-uacd is running"
     else
-        warn "winnux-uacd is not running yet: check  journalctl -u winnux-uacd"
+        warn "vic-uacd is not running yet: check  journalctl -u vic-uacd"
     fi
 fi
 
 cat <<'EOF'
 
-  Winnux UAC is installed.
+  User Account Control is installed.
 
   -> Log out and back in so your desktop uses the new prompt.
-  -> Adjust it in "User Account Control Settings", or:  winnux-uac level --help
-  -> Remove it with:  sudo sh install.sh --uninstall   (or: sudo apt remove winnux-uac)
+  -> Adjust it in "User Account Control Settings", or:  vic-uac level --help
+  -> Remove it with:  sudo sh install.sh --uninstall   (or: sudo apt remove vic-uac)
 
 EOF

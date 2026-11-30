@@ -7,5 +7,5 @@ case "$PAM_SERVICE" in
     *) exit 1 ;;
 esac
 [ "$PAM_TYPE" = "auth" ] || exit 1
-[ -S /run/winnux-uac/uacd.sock ] || exit 1
-exec /usr/bin/python3 -I /usr/libexec/winnux-uac/sudo-hook
+[ -S /run/vic-uac/uacd.sock ] || exit 1
+exec /usr/bin/python3 -I /usr/libexec/vic-uac/sudo-hook

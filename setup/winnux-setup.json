@@ -1,36 +1,36 @@
 {
-  "package": "winnux-uac",
-  "product": "Winnux User Account Control",
-  "short_name": "Winnux UAC",
-  "publisher": "Winnux",
-  "release_name": "WinnuxUAC-Setup",
+  "package": "vic-uac",
+  "product": "User Account Control",
+  "short_name": "User Account Control",
+  "publisher": "VictoriOS",
+  "release_name": "VicUAC-Setup",
   "icon": "security-high",
-  "banner_title": "Winnux",
+  "banner_title": "VictoriOS",
   "banner_subtitle": "User Account\nControl",
   "welcome_text": "User Account Control lets administrators approve installs and system changes with a simple Yes or No, instead of typing a password every time. You can make it stricter at any time.",
-  "finish_text": "Setup has finished installing Winnux User Account Control on your computer. Change how strict it is at any time with \"User Account Control Settings\".",
-  "removed_text": "Winnux User Account Control has been removed. Your desktop's normal password dialog comes back after you log out and back in.",
+  "finish_text": "Setup has finished installing User Account Control on your computer. Change how strict it is at any time with \"User Account Control Settings\".",
+  "removed_text": "User Account Control has been removed. Your desktop's normal password dialog comes back after you log out and back in.",
   "logout_after": ["install", "repair", "remove"],
   "purge_on_remove": true,
 
   "install_dir": "{program_files}/{publisher}/{product}",
   "relocate": {
-    "usr/lib/winnux-uac": "lib",
-    "usr/libexec/winnux-uac": "libexec"
+    "usr/lib/vic-uac": "lib",
+    "usr/libexec/vic-uac": "libexec"
   },
-  "start_menu": {"default_folder": "Winnux", "create": true},
+  "start_menu": {"default_folder": "VictoriOS", "create": true},
   "shortcuts": [
     {
       "id": "settings",
       "name": "User Account Control Settings",
       "comment": "Choose when you are asked about changes to your computer",
-      "exec": ["/usr/bin/winnux-uac-settings"],
+      "exec": ["/usr/bin/vic-uac-settings"],
       "icon": "security-high",
       "categories": "Settings;Security;",
       "desktop_default": false
     }
   ],
-  "launch": {"label": "Open User Account Control Settings", "exec": ["/usr/bin/winnux-uac-settings"], "default": false},
+  "launch": {"label": "Open User Account Control Settings", "exec": ["/usr/bin/vic-uac-settings"], "default": false},
 
   "pages": [
     {
@@ -64,6 +64,6 @@
       "footnote": "Users who are not administrators always need an administrator's password."
     }
   ],
-  "configure": ["/usr/libexec/winnux-uac/set-config", "--level", "{level}", "--sudo", "{sudo}"],
-  "current_settings": ["/usr/bin/winnux-uac", "status", "--json"]
+  "configure": ["/usr/libexec/vic-uac/set-config", "--level", "{level}", "--sudo", "{sudo}"],
+  "current_settings": ["/usr/bin/vic-uac", "status", "--json"]
 }

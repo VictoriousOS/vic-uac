@@ -1,4 +1,4 @@
-"""winnux-uac: command line front end, plus the root-only set-config and sudo hook."""
+"""vic-uac: command line front end, plus the root-only set-config and sudo hook."""
 
 import argparse
 import json
@@ -37,7 +37,7 @@ def _daemon(req, timeout=5, on_status=None):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="winnux-uac", description="Winnux User Account Control")
+    p = argparse.ArgumentParser(prog="vic-uac", description="User Account Control")
     sub = p.add_subparsers(dest="cmd")
     st = sub.add_parser("status", help="show the current configuration and service state")
     st.add_argument("--json", action="store_true", help="machine-readable output")
@@ -56,7 +56,7 @@ def main(argv=None):
             print(json.dumps({"version": VERSION, "level": cfg.level, "sudo": cfg.sudo,
                               "daemon": bool(ping)}))
             return 0
-        print("Winnux UAC %s" % VERSION)
+        print("User Account Control %s" % VERSION)
         print("  level : %s  - %s" % (cfg.level, config.LEVEL_DESCRIPTIONS[cfg.level]))
         print("  sudo  : %s" % ("prompt in desktop terminals" if cfg.sudo else "classic password"))
         print("  daemon: %s" % ("running" if ping else "NOT RUNNING (classic passwords are used)"))
@@ -66,7 +66,7 @@ def main(argv=None):
             print("%-17s %s" % (lvl, config.LEVEL_DESCRIPTIONS[lvl]))
         return 0
     if args.cmd == "settings":
-        os.execvp("winnux-uac-settings", ["winnux-uac-settings"])
+        os.execvp("vic-uac-settings", ["vic-uac-settings"])
     set_config = os.path.join(LIBEXEC_DIR, "set-config")
     if args.cmd == "level":
         return subprocess.call(["pkexec", set_config, "--level", args.level])
@@ -77,7 +77,7 @@ def main(argv=None):
 
 
 def set_config_main(argv=None):
-    """Runs as root via pkexec (action org.winnux.uac.configure)."""
+    """Runs as root via pkexec (action org.victorios.uac.configure)."""
     if os.geteuid() != 0:
         print("set-config must run as root", file=sys.stderr)
         return 1
@@ -94,7 +94,7 @@ def set_config_main(argv=None):
         return 0
     config.update(changes)
     who = os.environ.get("PKEXEC_UID", "?")
-    subprocess.call(["logger", "-t", "winnux-uac",
+    subprocess.call(["logger", "-t", "vic-uac",
                      "configuration changed by uid %s: %s" % (who, changes)])
     return 0
 
@@ -108,7 +108,7 @@ def sudo_hook_main():
     user = os.environ.get("PAM_USER", "")
     def on_status(msg):
         if msg.get("status") == "prompting":
-            print("[Winnux UAC] Answer the User Account Control prompt on your screen…",
+            print("[User Account Control] Answer the prompt on your screen…",
                   flush=True)
 
     reply = _daemon({"op": "sudo-consent", "user": user}, timeout=None, on_status=on_status)
@@ -120,6 +120,6 @@ def sudo_hook_main():
     if result == "denied":
         # pam_exec cannot tell "declined" from "not handled", so sudo continues with
         # its normal password prompt; say so instead of leaving the user puzzled.
-        print("[Winnux UAC] Declined. Press Ctrl+C to cancel, or type your password.",
+        print("[User Account Control] Declined. Press Ctrl+C to cancel, or type your password.",
               flush=True)
     return 1

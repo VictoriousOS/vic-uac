@@ -1,5 +1,0 @@
-#!/usr/bin/python3 -I
-import sys
-sys.path.insert(0, "/usr/lib/winnux-uac")
-from winnux_uac.cli import main
-sys.exit(main())

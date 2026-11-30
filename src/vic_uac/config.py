@@ -1,4 +1,4 @@
-"""Configuration file handling (/etc/winnux-uac/uac.conf)."""
+"""Configuration file handling (/etc/vic-uac/uac.conf)."""
 
 import configparser
 import fnmatch
@@ -6,7 +6,7 @@ import os
 import re
 import tempfile
 
-CONF_PATH = "/etc/winnux-uac/uac.conf"
+CONF_PATH = "/etc/vic-uac/uac.conf"
 
 # Ordered from least to most strict. Rough Windows equivalents
 # (ConsentPromptBehaviorAdmin): consent=4, consent-verified=5 (Windows default),
@@ -31,7 +31,7 @@ DEFAULTS = {
     "dim_screen": "yes",
     "timeout": "120",
     "admin_groups": "sudo admin wheel",
-    "always_password": "org.winnux.uac.* org.winnux.setup.winnux-uac",
+    "always_password": "org.victorios.uac.* org.winnux.setup.vic-uac",
 }
 
 
@@ -102,3 +102,36 @@ def update(changes, path=CONF_PATH):
         except OSError:
             pass
         raise
+
+
+# This package used to be called winnux-uac. Its polkit ids are renamed with it.
+_OLD_IDS = (("org.winnux.uac.", "org.victorios.uac."),
+            ("org.winnux.setup.winnux-uac", "org.winnux.setup.vic-uac"))
+
+
+def migrate(old_path, path=CONF_PATH):
+    """Carry the settings of an old winnux-uac config over into ours. Only values that
+    differ are written, so an untouched old config leaves ours untouched too.
+    Returns the changes made."""
+    old = configparser.ConfigParser(interpolation=None)
+    cur = configparser.ConfigParser(interpolation=None)
+    try:
+        with open(old_path, encoding="utf-8") as f:
+            old.read_file(f)
+        cur.read(path, encoding="utf-8")
+    except (OSError, configparser.Error):
+        return {}
+    if not old.has_section("uac"):
+        return {}
+    now = dict(DEFAULTS)
+    if cur.has_section("uac"):
+        now.update(cur["uac"])
+    changes = {}
+    for key, value in old["uac"].items():
+        for a, b in _OLD_IDS:
+            value = value.replace(a, b)
+        if now.get(key) != value:
+            changes[key] = value
+    if changes:
+        update(changes, path)
+    return changes

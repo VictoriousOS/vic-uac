@@ -1,7 +1,7 @@
-"""winnux-uac-agent: the polkit authentication agent for a desktop session.
+"""vic-uac-agent: the polkit authentication agent for a desktop session.
 
 It holds no authority. It receives polkit's authentication requests and forwards them
-to winnux-uacd, which prompts and answers polkit directly. If the daemon is not
+to vic-uacd, which prompts and answers polkit directly. If the daemon is not
 reachable it falls back to a classic password prompt verified by polkit's own helper,
 so a broken install never locks you out of administration.
 """
@@ -24,12 +24,14 @@ from gi.repository import Gio, GLib, Polkit, PolkitAgent  # noqa: E402
 
 from . import LIBEXEC_DIR, SOCKET_PATH  # noqa: E402
 
-AGENT_PATH = "/org/winnux/uac/AuthenticationAgent"
-PROMPT_SCRIPT = os.path.join(LIBEXEC_DIR, "winnux-uac-prompt")
+AGENT_PATH = "/org/victorios/uac/AuthenticationAgent"
+PROMPT_SCRIPT = os.path.join(LIBEXEC_DIR, "vic-uac-prompt")
 OTHER_AGENTS = ("polkit-kde-authentication-agent-1", "polkit-gnome-authentication-agent-1",
                 "polkit-mate-authentication-agent-1", "lxqt-policykit-agent", "lxpolkit",
                 "polkit-agent-helper")
-GNOME_EXTENSIONS = ("winnux-uac@winnux", "winnux-uac-legacy@winnux")
+GNOME_EXTENSIONS = ("vic-uac@victorios", "vic-uac-legacy@victorios")
+# from when this package was called winnux-uac; no longer installed
+OLD_GNOME_EXTENSIONS = ("winnux-uac@winnux", "winnux-uac-legacy@winnux")
 
 INTROSPECTION = """
 <node>
@@ -51,7 +53,7 @@ INTROSPECTION = """
 
 
 def log(*a):
-    print("winnux-uac-agent:", *a, file=sys.stderr, flush=True)
+    print("vic-uac-agent:", *a, file=sys.stderr, flush=True)
 
 
 def harden():
@@ -92,7 +94,7 @@ class Agent:
         if not sid:
             sid = self._display_session_id()
         if not sid:
-            raise SystemExit("winnux-uac-agent: cannot determine the login session")
+            raise SystemExit("vic-uac-agent: cannot determine the login session")
         return ("unix-session", {"session-id": GLib.Variant("s", sid)})
 
     def _display_session_id(self):
@@ -149,6 +151,9 @@ class Agent:
             if shutil.which("gnome-extensions"):
                 for uuid in GNOME_EXTENSIONS:
                     subprocess.run(["gnome-extensions", "enable", uuid],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                for uuid in OLD_GNOME_EXTENSIONS:
+                    subprocess.run(["gnome-extensions", "disable", uuid],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         uid = os.getuid()
         for entry in os.listdir("/proc"):
@@ -281,7 +286,7 @@ class Agent:
         prompt = {"mode": "password", "program": details.get("program")
                   and os.path.basename(details["program"]) or "System change",
                   "action": message, "location": details.get("program", ""),
-                  "publisher": "(not checked - Winnux UAC service unavailable)",
+                  "publisher": "(not checked - User Account Control service unavailable)",
                   "verified": False, "details": [("Action ID", action_id)],
                   "identities": choices, "timeout": 120, "dim": False,
                   "question": "To continue, enter your password." if me in uids

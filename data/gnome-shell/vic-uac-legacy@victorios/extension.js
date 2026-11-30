@@ -1,7 +1,7 @@
-// Turns off GNOME Shell's built-in polkit agent so the Winnux UAC agent can take over.
+// Turns off GNOME Shell's built-in polkit agent so the User Account Control agent can take over.
 const Main = imports.ui.main;
 
-class WinnuxUacExtension {
+class VicUacExtension {
     enable() {
         Main.componentManager._disableComponent('polkitAgent');
     }
@@ -12,5 +12,5 @@ class WinnuxUacExtension {
 }
 
 function init() {
-    return new WinnuxUacExtension();
+    return new VicUacExtension();
 }

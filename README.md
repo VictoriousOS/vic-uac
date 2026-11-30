@@ -1,4 +1,4 @@
-# Winnux UAC: User Account Control for Linux
+# vic-uac: User Account Control for Linux
 
 Replaces "type your password for everything" with a Windows-style **User Account Control** prompt on Debian-based desktops (Ubuntu, Kubuntu, Linux Mint, Debian, Pop!_OS, etc.). If you're an administrator, you install software or change system settings by clicking **Yes**. If you want more caution, set a stricter level and the prompt asks for a password again.
 
@@ -9,12 +9,12 @@ It covers:
 
 ## Install
 
-Download **`WinnuxUAC-Setup-<version>.deb`** from the Releases page and double-click it. That's the only file. The [Winnux Setup](../winnux-setup) wizard then walks you through:
+Part of VictoriOS. Download **`VicUAC-Setup-<version>.deb`** from the Releases page and double-click it. That's the only file. The [Winnux Setup](../winnux-setup) wizard (the shared setup framework) then walks you through:
 
 1. Welcome
 2. License
-3. Install location (default `/Program Files/Winnux/Winnux User Account Control`)
-4. Start Menu folder (default `Winnux`)
+3. Install location (default `/Program Files/VictoriOS/User Account Control`)
+4. Start Menu folder (default `VictoriOS`)
 5. Desktop shortcut
 6. Your UAC level
 7. Install
@@ -22,35 +22,37 @@ Download **`WinnuxUAC-Setup-<version>.deb`** from the Releases page and double-c
 
 How you get to the wizard depends on the machine:
 
-- **If any Winnux program is already installed,** the wizard opens directly.
-- **If this is the first Winnux program on the machine,** your software installer (App Center, Discover, Mint's Package Installer) opens first. Click Install there and the wizard takes over.
+- **If any program packaged with Winnux Setup is already installed,** the wizard opens directly.
+- **If this is the first such program on the machine,** your software installer (App Center, Discover, Mint's Package Installer) opens first. Click Install there and the wizard takes over.
 - **Later,** use **Programs and Features** to Change the level, Repair, or Uninstall.
-- **Silent / scripted install:** `sudo env WINNUX_SETUP_SILENT=1 WINNUX_SETUP_OPTIONS="level=consent-verified sudo=yes" apt install ./WinnuxUAC-Setup-<version>.deb`
+- **Silent / scripted install:** `sudo env WINNUX_SETUP_SILENT=1 WINNUX_SETUP_OPTIONS="level=consent-verified sudo=yes" apt install ./VicUAC-Setup-<version>.deb`
 - **Terminal one-liner** (uses the `install.sh` attached to each release; opens the wizard if you're at the desktop):
-  `curl -fsSL https://<your-gitea>/<owner>/winnux-uac/releases/download/<tag>/install.sh | sudo sh`
+  `curl -fsSL https://<your-gitea>/<owner>/vic-uac/releases/download/<tag>/install.sh | sudo sh`
 
 Log out and back in afterwards. The wizard offers to do it for you.
 
 ## Building
 
 ```sh
-./build-deb.sh                                     # dist/winnux-uac_<v>_all.deb (plain package)
-python3 ../winnux-setup/winnux-setup-build --deb dist/winnux-uac_*_all.deb \
-    --manifest setup/winnux-setup.json --license LICENSE --out dist   # dist/WinnuxUAC-Setup-<v>.deb
+./build-deb.sh                                     # dist/vic-uac_<v>_all.deb (plain package)
+python3 ../winnux-setup/winnux-setup-build --deb dist/vic-uac_*_all.deb \
+    --manifest setup/winnux-setup.json --license LICENSE --out dist   # dist/VicUAC-Setup-<v>.deb
 ```
 
-On Windows, run both in Docker: `docker run --rm -v "$PWD/..:/w" -w /w/winnux-uac ubuntu:24.04 sh -c '...'`. Tests: `tests/ci-test.sh` covers the plain package, and `tests/setup-test.sh` covers the setup package (both run as root in a throwaway container).
+On Windows, run both in Docker: `docker run --rm -v "$PWD/..:/w" -w /w/vic-uac ubuntu:24.04 sh -c '...'`. Tests: `tests/ci-test.sh` covers the plain package, `tests/setup-test.sh` covers the setup package, and `tests/upgrade-test.sh` installs the old `winnux-uac` (built from git history) and then `vic-uac` over it (all run as root in a throwaway container).
+
+This package used to be called `winnux-uac`. Installing `vic-uac` removes it (Conflicts/Replaces), keeps its settings from `/etc/winnux-uac/uac.conf`, and removes its leftover `winnux-uac` system user.
 
 ### Gitea CI / releases
 
 `.gitea/workflows/build.yml` runs on every push. It:
 
 1. builds the plain `.deb`;
-2. clones the sibling `winnux-setup` repo from the same Gitea owner and builds `WinnuxUAC-Setup-<v>.deb`;
+2. clones the sibling `winnux-setup` repo from the same Gitea owner and builds `VicUAC-Setup-<v>.deb`;
 3. tests both: PAM, the service, Program Files deployment, Change, Repair, Uninstall;
 4. uploads the setup package as a build artifact.
 
-Pushing a tag such as `v1.0.0` also publishes a release with `WinnuxUAC-Setup-<v>.deb`, `install.sh` and `SHA256SUMS`.
+Pushing a tag such as `v1.0.0` also publishes a release with `VicUAC-Setup-<v>.deb`, `install.sh` and `SHA256SUMS`.
 
 | Setting (repo → Settings → Actions) | When you need it |
 |---|---|
@@ -60,7 +62,7 @@ Pushing a tag such as `v1.0.0` also publishes a release with `WinnuxUAC-Setup-<v
 
 ## Levels
 
-Open **User Account Control Settings**, or run `winnux-uac level <level>`. Changing the level always needs a password.
+Open **User Account Control Settings**, or run `vic-uac level <level>`. Changing the level always needs a password.
 
 | Level (strictest first) | Administrators see | Rough Windows equivalent |
 |---|---|---|
@@ -73,22 +75,22 @@ Users who aren't administrators (not in `sudo` / `admin` / `wheel`) always have 
 
 Windows also has "never notify" (elevate silently). It's deliberately left out because it gives root to every program you run.
 
-Other settings are in `/etc/winnux-uac/uac.conf`: timeout, screen dimming, admin groups, and a list of polkit actions that always need a password. Changes apply immediately.
+Other settings are in `/etc/vic-uac/uac.conf`: timeout, screen dimming, admin groups, and a list of polkit actions that always need a password. Changes apply immediately.
 
 ## How it works
 
 ```
- app ──► polkitd ──► winnux-uac-agent (your session, untrusted messenger)
+ app ──► polkitd ──► vic-uac-agent (your session, untrusted messenger)
                               │  unix socket, peer identified by SO_PEERCRED
                               ▼
-                     winnux-uacd (root)  ── decides the level, checks the publisher
+                     vic-uacd (root)  ── decides the level, checks the publisher
                               │
-                              ├─► prompt window, run as the 'winnux-uac' system user
+                              ├─► prompt window, run as the 'vic-uac' system user
                               │     on your display (Wayland fd passed in / X11 cookie copied)
-                              ├─► checks passwords itself via PAM (/etc/pam.d/winnux-uac)
+                              ├─► checks passwords itself via PAM (/etc/pam.d/vic-uac)
                               └─► tells polkitd "authenticated" (AuthenticationAgentResponse2)
 
- sudo ──► PAM common-auth ──► pam_exec pam-hook (root) ──► winnux-uacd ──► same prompt
+ sudo ──► PAM common-auth ──► pam_exec pam-hook (root) ──► vic-uacd ──► same prompt
 ```
 
 Design points:
@@ -98,7 +100,7 @@ Design points:
 - **Publishers are verified.** A program is "verified" only if a Debian package owns it *and* the file still matches dpkg's checksum. A tampered `/usr/bin/apt` shows as `(file modified!)` and needs a password at the default level.
 - **The Yes button ignores clicks for the first 0.75 s.** Focus starts on No, Esc means No, and unanswered prompts are declined after the timeout.
 - **It fails safe.** If the daemon or the prompt fails, you get the classic password flow. A broken install never locks you out and never grants access by accident.
-- **Everything is logged** to the journal: `journalctl -u winnux-uacd`.
+- **Everything is logged** to the journal: `journalctl -u vic-uacd`.
 
 ## Security notes (read this)
 
@@ -115,7 +117,7 @@ Design points:
 | Cinnamon (Mint) | Cinnamon's built-in agent module is diverted to a stub |
 | MATE, XFCE, LXQt, LXDE | Their agents' autostart entries are diverted |
 
-Everything is reversed on `sudo apt remove winnux-uac`. `purge` also deletes the config and the `winnux-uac` system user.
+Everything is reversed on `sudo apt remove vic-uac`. `purge` also deletes the config and the `vic-uac` system user.
 
 ## Status
 

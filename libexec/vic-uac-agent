@@ -1,0 +1,5 @@
+#!/usr/bin/python3 -I
+import sys
+sys.path.insert(0, "/usr/lib/vic-uac")
+from vic_uac.agent import main
+sys.exit(main())

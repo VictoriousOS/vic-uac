@@ -3,8 +3,8 @@
  "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>Winnux</vendor>
-  <action id="org.winnux.uac.configure">
+  <vendor>VictoriOS</vendor>
+  <action id="org.victorios.uac.configure">
     <description>Change User Account Control settings</description>
     <message>Changing User Account Control settings requires an administrator password</message>
     <icon_name>security-high</icon_name>
@@ -13,6 +13,6 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/winnux-uac/set-config</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/vic-uac/set-config</annotate>
   </action>
 </policyconfig>

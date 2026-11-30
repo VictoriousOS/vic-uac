@@ -1,35 +1,35 @@
 #!/bin/sh
 set -e
-WINNUX_AGENT_AUTOSTART="
+VIC_AGENT_AUTOSTART="
 /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop
 /etc/xdg/autostart/polkit-gnome-authentication-agent-1.desktop
 /etc/xdg/autostart/polkit-mate-authentication-agent-1.desktop
 /etc/xdg/autostart/lxqt-policykit-agent.desktop
 /etc/xdg/autostart/lxpolkit.desktop
 "
-WINNUX_CINNAMON_AGENT=/usr/share/cinnamon/js/ui/polkitAuthenticationAgent.js
+VIC_CINNAMON_AGENT=/usr/share/cinnamon/js/ui/polkitAuthenticationAgent.js
 
 if [ "$1" = "remove" ] || [ "$1" = "purge" ] || [ "$1" = "abort-install" ]; then
     # Give the desktops their own polkit agents back.
-    for f in $WINNUX_AGENT_AUTOSTART; do
-        dpkg-divert --package winnux-uac --quiet --remove --rename \
-            --divert "$f.winnux-uac-disabled" "$f" || true
+    for f in $VIC_AGENT_AUTOSTART; do
+        dpkg-divert --package vic-uac --quiet --remove --rename \
+            --divert "$f.vic-uac-disabled" "$f" || true
     done
     systemctl --global unmask plasma-polkit-agent.service >/dev/null 2>&1 || true
-    if dpkg-divert --list "$WINNUX_CINNAMON_AGENT" | grep -q winnux-uac; then
-        rm -f "$WINNUX_CINNAMON_AGENT"
-        dpkg-divert --package winnux-uac --quiet --remove --rename \
-            --divert "$WINNUX_CINNAMON_AGENT.winnux-uac-orig" "$WINNUX_CINNAMON_AGENT" || true
+    if dpkg-divert --list "$VIC_CINNAMON_AGENT" | grep -q vic-uac; then
+        rm -f "$VIC_CINNAMON_AGENT"
+        dpkg-divert --package vic-uac --quiet --remove --rename \
+            --divert "$VIC_CINNAMON_AGENT.vic-uac-orig" "$VIC_CINNAMON_AGENT" || true
     fi
-    rm -rf /run/winnux-uac
+    rm -rf /run/vic-uac
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
     fi
 fi
 if [ "$1" = "purge" ]; then
-    rm -rf /var/lib/winnux-uac /etc/winnux-uac
-    if getent passwd winnux-uac >/dev/null; then
-        deluser --quiet --system winnux-uac >/dev/null 2>&1 || true
+    rm -rf /var/lib/vic-uac /etc/vic-uac
+    if getent passwd vic-uac >/dev/null; then
+        deluser --quiet --system vic-uac >/dev/null 2>&1 || true
     fi
 fi
 exit 0

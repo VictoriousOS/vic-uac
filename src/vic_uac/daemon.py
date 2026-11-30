@@ -1,11 +1,11 @@
-"""winnux-uacd: the root service that decides, prompts, verifies and grants.
+"""vic-uacd: the root service that decides, prompts, verifies and grants.
 
-Clients (over /run/winnux-uac/uacd.sock, identified by SO_PEERCRED, never by what
+Clients (over /run/vic-uac/uacd.sock, identified by SO_PEERCRED, never by what
 they claim):
   * the per-session polkit agent  -> op "polkit-auth"
   * the sudo PAM hook (as root)    -> op "sudo-consent"
 
-The prompt runs as the 'winnux-uac' system user, so no process of the requesting user
+The prompt runs as the 'vic-uac' system user, so no process of the requesting user
 can read it, ptrace it or write an answer into it. Only the daemon (root) can tell
 polkit that authentication succeeded.
 """
@@ -30,7 +30,7 @@ from gi.repository import Gio, GLib
 from . import DIALOG_HOME, LIBEXEC_DIR, RUN_DIR, SOCKET_PATH, VERSION
 from . import config, display, pam, system
 
-PROMPT_SCRIPT = os.path.join(LIBEXEC_DIR, "winnux-uac-prompt")
+PROMPT_SCRIPT = os.path.join(LIBEXEC_DIR, "vic-uac-prompt")
 PYTHON = "/usr/bin/python3"
 MAX_REQUEST = 256 * 1024
 MAX_CONNECTIONS_PER_UID = 6
@@ -529,7 +529,7 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
 
 def main():
     if os.geteuid() != 0:
-        print("winnux-uacd must run as root", file=sys.stderr)
+        print("vic-uacd must run as root", file=sys.stderr)
         return 1
     os.makedirs(RUN_DIR, mode=0o755, exist_ok=True)
     for stale in glob.glob(os.path.join(RUN_DIR, "prompt-*")):
@@ -545,7 +545,7 @@ def main():
         os.umask(old)
     os.chmod(SOCKET_PATH, 0o666)
     signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown).start())
-    log("winnux-uacd %s listening" % VERSION, socket=SOCKET_PATH, level=config.load().level)
+    log("vic-uacd %s listening" % VERSION, socket=SOCKET_PATH, level=config.load().level)
     try:
         server.serve_forever()
     finally:

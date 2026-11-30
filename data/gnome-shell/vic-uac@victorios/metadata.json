@@ -1,0 +1,8 @@
+{
+  "uuid": "vic-uac@victorios",
+  "name": "User Account Control",
+  "description": "Hands GNOME Shell's password dialog over to User Account Control.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "session-modes": ["user", "unlock-dialog"],
+  "url": "https://github.com/winnux/vic-uac"
+}

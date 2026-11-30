@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Winnux UAC Agent
+Name=User Account Control Agent
 Comment=User Account Control prompts for administrative tasks
-Exec=/usr/libexec/winnux-uac/winnux-uac-agent
+Exec=/usr/libexec/vic-uac/vic-uac-agent
 NoDisplay=true
 Terminal=false
 X-GNOME-AutoRestart=true
