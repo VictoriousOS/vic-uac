@@ -27,9 +27,16 @@ if [ "$1" = "configure" ]; then
     # sudo prompt hook (via the Debian PAM profile system).
     pam-auth-update --package
 
+    # Enabled even when systemd isn't running (an image being built in a chroot, an
+    # installer): otherwise the service never starts and every prompt falls back to the
+    # plain "service unavailable" password box.
+    if ! systemctl enable winnux-uacd.service >/dev/null 2>&1; then
+        mkdir -p /etc/systemd/system/multi-user.target.wants
+        ln -sf /usr/lib/systemd/system/winnux-uacd.service \
+            /etc/systemd/system/multi-user.target.wants/winnux-uacd.service
+    fi
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
-        systemctl enable winnux-uacd.service >/dev/null 2>&1 || true
         systemctl restart winnux-uacd.service || true
     fi
 

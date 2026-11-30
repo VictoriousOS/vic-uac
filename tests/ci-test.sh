@@ -14,6 +14,9 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 step "install"
 apt-get update -qq >/dev/null
 apt-get install -y -qq "$DEB" >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; fail "apt install"; }
+# enabled even without a running systemd (as when an image is built in a chroot)
+[ -L /etc/systemd/system/multi-user.target.wants/winnux-uacd.service ] \
+    || fail "winnux-uacd not enabled"
 
 step "PAM stack"
 grep -v '^#' /etc/pam.d/common-auth | grep -v '^$'
