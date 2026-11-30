@@ -1,0 +1,14 @@
+# On a v* tag: build the .deb in Ubuntu 26.04 and publish it as a release, for the
+# VictoriOS apt repository (VictoriousOS/victorios-apt). The tag must be the VERSION in src/vic_uac/__init__.py.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    uses: VictoriousOS/victorios-apt/.github/workflows/release-deb.yml@main
+    with:
+      setup: apt-get install -y -qq dpkg-dev python3 >/dev/null
+      build: sh build-deb.sh && mv dist/vic-uac_*_all.deb out/
